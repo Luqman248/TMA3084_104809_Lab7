@@ -1,5 +1,4 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import '../app_style.dart';
 import '../models/service_item.dart';
@@ -56,6 +55,10 @@ class ServicePage extends StatelessWidget {
     } on FirebaseException catch (e) {
       if (!context.mounted) return;
       showMessage(context, 'Could not delete (${e.code}).', isError: true);
+    } catch (_) {
+      if (!context.mounted) return;
+      showMessage(context, 'Could not delete. Please try again.',
+          isError: true);
     }
   }
 
@@ -259,6 +262,12 @@ class _ServiceFormState extends State<_ServiceForm> {
       setState(() {
         _saving = false;
         _error = 'Could not save (${e.code}).';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _error = 'Could not save. Please try again.';
       });
     }
   }

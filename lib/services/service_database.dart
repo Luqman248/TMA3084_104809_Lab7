@@ -9,10 +9,22 @@ class ServiceDatabase {
 
   // READ: a live list that updates by itself after every change
   Stream<List<ServiceItem>> watchServices() {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     return _col
-        .orderBy('createdAt', descending: true)
+        .where('ownerId', isEqualTo: uid)
         .snapshots()
-        .map((snap) => snap.docs.map(ServiceItem.fromDoc).toList());
+        .map((snap) {
+      final docs = snap.docs.toList()
+        ..sort((a, b) {
+          final ta = a.data()['createdAt'] as Timestamp?;
+          final tb = b.data()['createdAt'] as Timestamp?;
+          if (ta == null && tb == null) return 0;
+          if (ta == null) return -1;
+          if (tb == null) return 1;
+          return tb.compareTo(ta);
+        });
+      return docs.map(ServiceItem.fromDoc).toList();
+    });
   }
 
   // CREATE
